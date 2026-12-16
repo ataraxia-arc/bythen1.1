@@ -1,3 +1,5 @@
+import { DeploymentFacts } from "@/components/by-then/deployment-facts";
+
 export function MethodologyPanel() {
   return (
     <section id="methodology" className="border-t border-ink pt-5">
@@ -78,6 +80,7 @@ export function MethodologyPanel() {
             database is connected and public live is explicitly allowed. The preview process also keeps a local
             cap. The fault query is ignored outside development.
           </p>
+          <DeploymentFacts />
         </details>
       </div>
     </section>

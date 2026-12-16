@@ -7,6 +7,7 @@ import { liveDraftForWindow, narrowerWindow, recentReviewWindow, supportedAsset,
 import { faultAdapter, isAnalyzableSnapshot, sanitizeProviderError } from "@/domain/providers";
 import type { AnalysisResult, ClaimDraft, DataMode, Direction, ProviderSnapshot } from "@/domain/types";
 import { liveGateMessage, type LiveGate } from "@/domain/live-gate";
+import type { DeploymentReport } from "@/domain/deployment-report";
 import { createLoadGate, shouldResetLiveSession } from "@/state/load-gate";
 
 export type LockMode = "none" | "time" | "count";
@@ -37,6 +38,8 @@ type WorkspaceData = {
   validationMessage: string | null;
   /** Server configuration only. Never a credential. */
   liveGate: LiveGate;
+  /** Read-only release and database report. Null until the server answers. */
+  deploymentReport: DeploymentReport | null;
 };
 
 type WorkspaceStore = WorkspaceData & {
@@ -190,11 +193,15 @@ export const useWorkspace = create<WorkspaceStore>((set, get) => ({
   clockArmed: false,
   validationMessage: null,
   liveGate: "unknown",
+  deploymentReport: null,
 
   refreshLiveGate: async () => {
     try {
-      const { getLiveGate } = await import("@/lib/centaur/live-status");
-      const gate = await getLiveGate();
+      const [{ getLiveGate }, { getDeploymentReport }] = await Promise.all([
+        import("@/lib/centaur/live-status"),
+        import("@/lib/centaur/deployment-status"),
+      ]);
+      const [gate, deploymentReport] = await Promise.all([getLiveGate(), getDeploymentReport()]);
       const current = get();
       if (
         current.dataMode === "live" &&
@@ -203,11 +210,12 @@ export const useWorkspace = create<WorkspaceStore>((set, get) => ({
       ) {
         set({
           liveGate: gate,
+          deploymentReport,
           snapshot: { state: "unavailable", mode: "live", message: liveGateMessage(gate) },
         });
         return;
       }
-      set({ liveGate: gate });
+      set({ liveGate: gate, deploymentReport });
     } catch {
       set({ liveGate: "unknown" });
     }

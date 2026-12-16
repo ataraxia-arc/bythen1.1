@@ -16,7 +16,7 @@
     "preview:stop": "node scripts/preview.mjs stop",
     "typecheck": "tsc --noEmit",
     "check:auth": "node scripts/check-auth-invariant.mjs",
-    "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/domain/analyze.test.ts src/domain/analyze.adversarial.test.ts src/domain/accumulation.test.ts src/domain/centaur-contract.test.ts src/domain/centaur-read.test.ts src/domain/phase4.test.ts src/domain/remediation.test.ts src/lib/centaur/client.server.test.ts src/lib/centaur/review-cache.test.ts src/lib/centaur/upstream-budget.test.ts src/lib/centaur/shared-quota.test.ts src/state/load-gate.test.ts src/state/session-association.test.ts src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts",
+    "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/domain/analyze.test.ts src/domain/analyze.adversarial.test.ts src/domain/accumulation.test.ts src/domain/deployment-report.test.ts src/domain/centaur-contract.test.ts src/domain/centaur-read.test.ts src/domain/phase4.test.ts src/domain/remediation.test.ts src/lib/centaur/client.server.test.ts src/lib/centaur/quota-readiness.test.ts src/lib/centaur/review-cache.test.ts src/lib/centaur/upstream-budget.test.ts src/lib/centaur/shared-quota.test.ts src/state/load-gate.test.ts src/state/session-association.test.ts src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

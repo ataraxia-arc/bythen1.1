@@ -6,7 +6,7 @@ Updated 2026-12-17. This file records what was verified. It is not a wish list.
 
 This checkout removes Demo mode, the fictional walkthrough, and fixture presets from the public interface. The page opens on a recent UTC investigation and retrieves nothing until Run investigation. The accumulation chart plots `explanation.accumulation` from `analyzeDraft`. It does not score records itself. The 15 January 2026 fixture stays in tests and in the development-only `?verify=engine` hook. Production builds ignore that hook. Accounts stay off.
 
-This revision has not been published. https://bythen.grok.me was last observed serving the client built from `1788b2f`. Do not describe that host as this revision.
+This revision has not been published. https://bythen.grok.me was last observed serving the client built from `1788b2f`. Do not describe that host as this revision. The technical notes in this source name a build release and a read-only database state. Those sentences are evidence only when the public server returns this release. A skipped local quota check is not hosted verification.
 
 ## Audit remediation
 

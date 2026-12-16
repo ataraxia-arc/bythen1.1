@@ -54,7 +54,7 @@ Local file, mode 600, gitignored: copy [centaur.env.example](centaur.env.example
 
 The quota table is `bythen_upstream_quota` ([migrations/0002_upstream_quota.sql](migrations/0002_upstream_quota.sql)). The store creates it on first connect as well. A dedicated `CENTAUR_QUOTA_DATABASE_URL` wins. Otherwise the store uses the platform `DATABASE_URL`. Auth stays off. The quota rows are operational counters, not accounts.
 
-A hosted process refuses the read unless the key, a working shared quota database, and `CENTAUR_ALLOW_PUBLIC_LIVE=1` are all present. The status banner reports a missing quota store before it reports that public live is off. A preview process may use a process-local cap. That cap is not multi-instance protection. Do not turn the public-live flag on to skip the quota gate.
+A hosted process refuses the read unless the key, a working shared quota database, and `CENTAUR_ALLOW_PUBLIC_LIVE=1` are all present. The technical notes under Methodology name the release and keep those facts separate: no database configured, database unreachable, quota table missing, quota table present, public live disabled, and public live enabled. Opening the page only reads that state. It does not create the table or write a quota row. A deploy records shared enforcement on isolated `zverify:` rows, using two database connections, and does not charge the visitor budget. Do not turn the public-live flag on until that record exists for the release the public server reports. A preview process is not that evidence.
 
 Without a credential, a run is refused and does not show fixture rows.
 
