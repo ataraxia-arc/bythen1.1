@@ -58,7 +58,7 @@ Without a credential, Live refuses and does not show demonstration rows.
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Script tests and source tests, including the analytical fixture |
+| `npm test` | Application tests. Checks that only read Grok platform skill documents are skipped when that directory is not in the checkout. |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
 | `npm run build` | Production build. Migration is a no-op when `DATABASE_URL` is unset |
