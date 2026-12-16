@@ -127,11 +127,13 @@ describe("server centaur loader", () => {
     const previousVercel = process.env.VERCEL;
     const previousAllow = process.env.CENTAUR_ALLOW_PUBLIC_LIVE;
     const previousQuota = process.env.CENTAUR_QUOTA_DATABASE_URL;
+    const previousDatabase = process.env.DATABASE_URL;
     process.env.CENTAUR_API_KEY = "stand-in-key";
     delete process.env.GROK_PROJECT_ID;
     process.env.VERCEL = "1";
     process.env.CENTAUR_ALLOW_PUBLIC_LIVE = "1";
     delete process.env.CENTAUR_QUOTA_DATABASE_URL;
+    delete process.env.DATABASE_URL;
     resetQuotaForTests();
     resetReviewCache();
     const original = globalThis.fetch;
@@ -163,6 +165,8 @@ describe("server centaur loader", () => {
       else process.env.CENTAUR_ALLOW_PUBLIC_LIVE = previousAllow;
       if (previousQuota === undefined) delete process.env.CENTAUR_QUOTA_DATABASE_URL;
       else process.env.CENTAUR_QUOTA_DATABASE_URL = previousQuota;
+      if (previousDatabase === undefined) delete process.env.DATABASE_URL;
+      else process.env.DATABASE_URL = previousDatabase;
     }
   });
 
@@ -251,10 +255,12 @@ describe("server centaur loader", () => {
     const previousProject = process.env.GROK_PROJECT_ID;
     const previousAllow = process.env.CENTAUR_ALLOW_PUBLIC_LIVE;
     const previousQuota = process.env.CENTAUR_QUOTA_DATABASE_URL;
+    const previousDatabase = process.env.DATABASE_URL;
     process.env.CENTAUR_API_KEY = "stand-in-key";
     process.env.GROK_PROJECT_ID = "hosted";
     process.env.CENTAUR_ALLOW_PUBLIC_LIVE = "1";
     delete process.env.CENTAUR_QUOTA_DATABASE_URL;
+    delete process.env.DATABASE_URL;
     resetQuotaForTests();
     resetReviewCache();
     const original = globalThis.fetch;
@@ -284,6 +290,8 @@ describe("server centaur loader", () => {
       else process.env.CENTAUR_ALLOW_PUBLIC_LIVE = previousAllow;
       if (previousQuota === undefined) delete process.env.CENTAUR_QUOTA_DATABASE_URL;
       else process.env.CENTAUR_QUOTA_DATABASE_URL = previousQuota;
+      if (previousDatabase === undefined) delete process.env.DATABASE_URL;
+      else process.env.DATABASE_URL = previousDatabase;
     }
   });
 

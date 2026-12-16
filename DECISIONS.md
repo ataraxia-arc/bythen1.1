@@ -74,6 +74,8 @@
 
 37. **Public live stays off until quota can be shared.** A workspace process may read Centaur, with one upstream investigation at a time and at most six per hour. A hosted process does not, unless `CENTAUR_ALLOW_PUBLIC_LIVE=1` and a shared budget store are both present.
 
-38. **A hosted opt-in without a shared store is still a refusal.** Vercel Fluid Compute scales across instances, so the process-local counters are not the deployment limit. A process is hosted when `GROK_PROJECT_ID` or `VERCEL` is set. The direct Vercel project does not receive `GROK_PROJECT_ID`. `CENTAUR_QUOTA_DATABASE_URL` is a separate server variable, not the product `DATABASE_URL`, because auth is off and a real product database would fail closed. Each upstream HTTP call takes one global unit and one visitor unit under a row lock ordered by bucket. One investigation may hold the global lease. If the store is absent or errors, the server does not call Centaur. The flag was not enabled. No paid database was added.
+38. **A hosted opt-in without a shared store is still a refusal.** Vercel Fluid Compute scales across instances, so the process-local counters are not the deployment limit. A process is hosted when `GROK_PROJECT_ID` or `VERCEL` is set. The direct Vercel project does not receive `GROK_PROJECT_ID`. Each upstream HTTP call takes one global unit and one visitor unit under a row lock ordered by bucket. One investigation may hold the global lease. If the store is absent or errors, the server does not call Centaur.
+
+39. **The platform database is the shared quota store.** The owner enabled Grok Hosting's managed Postgres for the existing quota table. Auth stays off, and product server functions do not call `requireUserId`. `CENTAUR_QUOTA_DATABASE_URL` still wins when it is set. Otherwise the store uses `DATABASE_URL`. The public-live flag stays unset until a real quota connection and one bounded authenticated Centaur read are both observed.
 
 

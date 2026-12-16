@@ -43,12 +43,13 @@ Set these on the server only. Never prefix them with `VITE_`. Never commit a rea
 | Name | Role |
 | --- | --- |
 | `CENTAUR_API_KEY` | Centaur API key, sent only as a server `x-api-key` header |
-| `CENTAUR_QUOTA_DATABASE_URL` | Postgres URL for the shared request budget |
+| `CENTAUR_QUOTA_DATABASE_URL` | Optional dedicated Postgres URL for the shared request budget |
+| `DATABASE_URL` | Platform Postgres. Used for the quota store when the dedicated URL is unset |
 | `CENTAUR_ALLOW_PUBLIC_LIVE` | Must be `1` before a hosted process may call Centaur |
 
 Local file, mode 600, gitignored: copy [centaur.env.example](centaur.env.example) to `.secrets/centaur.env`. Restart through `sh startup.sh` so the file is loaded. Names are also listed in [.env.example](.env.example).
 
-The quota table is created by the existing store (`CREATE TABLE IF NOT EXISTS bythen_upstream_quota` in [src/lib/centaur/postgres-quota.ts](src/lib/centaur/postgres-quota.ts)). Product auth and `DATABASE_URL` stay off. The quota URL is not the product database.
+The quota table is `bythen_upstream_quota` ([migrations/0002_upstream_quota.sql](migrations/0002_upstream_quota.sql)). The store creates it on first connect as well. A dedicated `CENTAUR_QUOTA_DATABASE_URL` wins. Otherwise the store uses the platform `DATABASE_URL`. Auth stays off. The quota rows are operational counters, not accounts.
 
 A hosted process refuses the read unless the key, the public-live flag, and a working shared quota database are all present. A preview process may use a process-local cap. That cap is not multi-instance protection. Do not turn the public-live flag on to skip the quota gate.
 
@@ -61,7 +62,7 @@ Without a credential, Live refuses and does not show demonstration rows.
 | `npm test` | Application tests. Checks that only read Grok platform skill documents are skipped when that directory is not in the checkout. |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
-| `npm run build` | Production build. Migration is a no-op when `DATABASE_URL` is unset |
+| `npm run build` | Production build. Migration and the quota check run when `DATABASE_URL` is set; both skip when it is unset |
 | `npm run preview:restart` | Serves the built app on `127.0.0.1:8081` |
 
 `?verify=provider-error` is a development fault hook. Production builds ignore it.

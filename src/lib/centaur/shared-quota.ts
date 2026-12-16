@@ -149,12 +149,20 @@ export function resetQuotaForTests(): void {
 
 export function sharedQuotaConfigured(): boolean {
   if (testStore !== undefined) return testStore !== null;
-  return Boolean(process.env.CENTAUR_QUOTA_DATABASE_URL?.trim());
+  return Boolean(quotaDatabaseUrl());
+}
+
+/** Dedicated quota URL wins. The platform database is the fallback. */
+export function quotaDatabaseUrl(): string | undefined {
+  const dedicated = process.env.CENTAUR_QUOTA_DATABASE_URL?.trim();
+  if (dedicated) return dedicated;
+  const platform = process.env.DATABASE_URL?.trim();
+  return platform || undefined;
 }
 
 export async function resolveQuotaStore(): Promise<QuotaStore | null> {
   if (testStore !== undefined) return testStore;
-  const url = process.env.CENTAUR_QUOTA_DATABASE_URL?.trim();
+  const url = quotaDatabaseUrl();
   if (!url) return null;
   try {
     const { getPostgresQuotaStore } = await import("./postgres-quota.ts");

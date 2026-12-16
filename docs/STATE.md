@@ -4,7 +4,7 @@ Updated 2026-12-16 after the audit remediation. This file records what was verif
 
 ## Audit remediation
 
-The scorer is unchanged. The workbench now leads with the claim, the count, and the cutoff together, and it distinguishes a missing Centaur credential from a scored review. Authentic live retrieval is still blocked until the server has `CENTAUR_API_KEY`, `CENTAUR_QUOTA_DATABASE_URL`, and `CENTAUR_ALLOW_PUBLIC_LIVE=1`. See [AUDIT_REMEDIATION_REPORT.md](../AUDIT_REMEDIATION_REPORT.md). Parent checkpoint: `90c093c` (`checkpoint/pre-phase-6-2`).
+The scorer is unchanged. The workbench now leads with the claim, the count, and the cutoff together, and it distinguishes a missing Centaur credential from a scored review. The shared quota store uses `CENTAUR_QUOTA_DATABASE_URL` when that is set, and otherwise the platform `DATABASE_URL`. Auth stays off. `deploy.database` is true. Migration `0002_upstream_quota.sql` creates `bythen_upstream_quota`. That SQL admitted one call, denied a full window, and held one in-flight lease on the embedded preview database. The managed Postgres URL was not injected into this runtime, so hosted connectivity is not verified. `CENTAUR_API_KEY` and `CENTAUR_ALLOW_PUBLIC_LIVE` were not present here. The public site had not yet served this revision. See [AUDIT_REMEDIATION_REPORT.md](../AUDIT_REMEDIATION_REPORT.md). Parent checkpoint: `90c093c` (`checkpoint/pre-phase-6-2`).
 
 ## Product
 

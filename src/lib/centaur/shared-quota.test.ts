@@ -5,6 +5,9 @@ import {
   createMemoryQuotaStore,
   GLOBAL_UPSTREAM_CALLS_PER_HOUR,
   pruneAndAdmit,
+  quotaDatabaseUrl,
+  resetQuotaForTests,
+  sharedQuotaConfigured,
   VISITOR_UPSTREAM_CALLS_PER_HOUR,
 } from "./shared-quota.ts";
 
@@ -70,6 +73,29 @@ describe("shared upstream quota", () => {
   it("keeps the documented call budget under the account allowance", () => {
     assert.equal(GLOBAL_UPSTREAM_CALLS_PER_HOUR <= 48, true);
     assert.equal(VISITOR_UPSTREAM_CALLS_PER_HOUR < GLOBAL_UPSTREAM_CALLS_PER_HOUR, true);
+  });
+
+  it("uses a dedicated quota URL before the platform database", () => {
+    const previousQuota = process.env.CENTAUR_QUOTA_DATABASE_URL;
+    const previousDatabase = process.env.DATABASE_URL;
+    resetQuotaForTests();
+    try {
+      process.env.CENTAUR_QUOTA_DATABASE_URL = "postgres://dedicated.example/quota";
+      process.env.DATABASE_URL = "postgres://platform.example/db";
+      assert.equal(quotaDatabaseUrl(), "postgres://dedicated.example/quota");
+      assert.equal(sharedQuotaConfigured(), true);
+      delete process.env.CENTAUR_QUOTA_DATABASE_URL;
+      assert.equal(quotaDatabaseUrl(), "postgres://platform.example/db");
+      process.env.DATABASE_URL = "   ";
+      assert.equal(quotaDatabaseUrl(), undefined);
+      assert.equal(sharedQuotaConfigured(), false);
+    } finally {
+      if (previousQuota === undefined) delete process.env.CENTAUR_QUOTA_DATABASE_URL;
+      else process.env.CENTAUR_QUOTA_DATABASE_URL = previousQuota;
+      if (previousDatabase === undefined) delete process.env.DATABASE_URL;
+      else process.env.DATABASE_URL = previousDatabase;
+      resetQuotaForTests();
+    }
   });
 });
 
