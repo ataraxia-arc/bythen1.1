@@ -1,4 +1,4 @@
-import { claimSentence, issueMessage, validateDraft } from "@/domain/analyze";
+import { claimSentence, issueMessage, researchQuestion, validateDraft } from "@/domain/analyze";
 import { validateAcquisition } from "@/domain/centaur-read";
 import { FIXTURE_ASSET_OPTIONS } from "@/domain/fixture";
 import { liveGateMessage } from "@/domain/live-gate";
@@ -20,8 +20,8 @@ export function ClaimComposer() {
   const applyLivePreset = useWorkspace((state) => state.applyLivePreset);
   const applyCountPreset = useWorkspace((state) => state.applyCountPreset);
   const startAnother = useWorkspace((state) => state.startAnother);
-  const setDataMode = useWorkspace((state) => state.setDataMode);
   const liveGate = useWorkspace((state) => state.liveGate);
+  const clockArmed = useWorkspace((state) => state.clockArmed);
   const live = dataMode === "live";
   const assetOptions = live
     ? ["BTC", "ETH", "SOL"].map((id) => ({
@@ -50,33 +50,35 @@ export function ClaimComposer() {
 
   return (
     <Panel title="The claim">
+      <p className="font-display text-2xl leading-snug text-ink" data-testid="research-question">
+        {researchQuestion(draft)}
+      </p>
+      {(!live || clockArmed) ? (
+        <p className="text-sm text-ink" data-testid="claim-sentence">
+          {claimSentence(draft)}
+        </p>
+      ) : (
+        <p className="text-sm text-muted" data-testid="claim-sentence">
+          The review window is taken from the current UTC hour. It is not an old example date.
+        </p>
+      )}
       <p className="text-sm text-muted">
         {live
-          ? "Authentic Centaur records, only after you run the investigation. This is not the fictional demonstration."
-          : "Fictional demonstration. These traders are not Centaur sources."}
-      </p>
-      <p className="font-display text-2xl leading-snug text-ink" data-testid="claim-sentence">
-        {claimSentence(draft)}
-      </p>
-      <p className="mt-2 text-sm text-muted">
-        UTC is the only clock. The requested count means distinct traders. Keep the cutoff to rewrite the count, or keep the count to move the cutoff.
+          ? "Nothing is retrieved until you run the investigation. A preset only sets the UTC window."
+          : "Engineering fixture. These traders are not Centaur sources."}
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2" aria-label="Investigation presets">
-        <button type="button" className={buttonQuietClass} onClick={() => setDataMode("fixture")}>
-          Canonical demonstration
-        </button>
         <button type="button" className={buttonQuietClass} onClick={() => applyLivePreset(24)}>
-          Recent 24 hours
+          Last 24 hours
         </button>
         <button type="button" className={buttonQuietClass} onClick={() => applyLivePreset(48)}>
-          Recent 48 hours
+          Last 48 hours
         </button>
         <button type="button" className={buttonQuietClass} onClick={applyCountPreset}>
-          Three-trader threshold
+          At least 3 traders
         </button>
       </div>
-      <p className="mt-2 text-sm text-muted">A preset is a starting configuration. It does not assert that the claim is true.</p>
 
       <div className="mt-4 grid gap-4">
         <label className="grid gap-1 text-sm">
@@ -89,7 +91,7 @@ export function ClaimComposer() {
             {assetOptions.map((asset) => (
               <option key={asset.id} value={asset.id}>
                 {asset.label}
-                {asset.covered ? "" : live ? " — retrieved only after a run that includes it" : " — not in demo fixture"}
+                {asset.covered ? "" : live ? "" : " — not in this fixture"}
               </option>
             ))}
           </select>
@@ -113,13 +115,15 @@ export function ClaimComposer() {
                   }}
                 />
                 {direction}
-                {direction === "short" && !live ? <span className="text-muted">Uncovered</span> : null}
+                {direction === "short" && !live ? <span className="text-muted">Outside this fixture</span> : null}
               </label>
             ))}
           </div>
         </fieldset>
 
-        {live ? (
+        {live && !clockArmed ? (
+          <p className="text-sm text-muted">Setting the review from the latest completed UTC hour. Nothing is requested.</p>
+        ) : live ? (
           <>
             <UtcInstantField
               id="review-start"
@@ -147,10 +151,17 @@ export function ClaimComposer() {
               describedBy={describedBy}
               onChange={(reviewEndIso) => patchDraft({ reviewEndIso })}
             />
+            <p className="text-sm text-muted">
+              Review start is the first publication that can count. The cutoff is the claim. Review end keeps later
+              publications visible so you can see when the count would have been reached. Moving the cutoff inside a
+              finished review does not request new records.
+            </p>
           </>
         ) : (
           <>
-            <p className="text-sm text-muted">Fixture date {FIXTURE_DATE}. The review can end after the cutoff so later publications stay visible.</p>
+            <p className="text-sm text-muted">
+              Fixture date {FIXTURE_DATE}. Used only by the engineering check. The public product does not load these records.
+            </p>
             <TimeField id="review-start" label="Review start" value={draft.start} invalid={intervalInvalid} describedBy={describedBy} onChange={(start) => patchDraft({ start })} />
             <TimeField
               id="cutoff"
@@ -165,7 +176,7 @@ export function ClaimComposer() {
             <TimeField id="review-end" label="Review end" value={draft.reviewEnd} invalid={intervalInvalid} describedBy={describedBy} onChange={(reviewEnd) => patchDraft({ reviewEnd })} />
           </>
         )}
-        {timeIssues.length > 0 ? (
+        {(live ? clockArmed : true) && timeIssues.length > 0 ? (
           <ul id="time-issues" className="grid gap-1 text-sm text-clay">
             {timeIssues.map((code) => (
               <li key={code}>{issueMessage(code)}</li>
@@ -215,8 +226,8 @@ export function ClaimComposer() {
       {validationMessage ? <p className="mt-3 text-sm text-clay">{validationMessage}</p> : null}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" className={buttonPrimary} onClick={runInvestigation} data-testid="run-investigation">
-          {live ? "Run investigation" : "Score demonstration"}
+        <button type="button" className={buttonPrimary} onClick={runInvestigation} data-testid="run-investigation" disabled={live && !clockArmed}>
+          Run investigation
         </button>
         <button type="button" className={`${buttonGhost} px-0`} onClick={resetClaim}>
           Reset claim and exclusions

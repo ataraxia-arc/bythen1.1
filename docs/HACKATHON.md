@@ -30,9 +30,9 @@ A demonstration that uses only the fictional 15 January 2026 fixture does not me
 Do these in order. Stop if a step fails.
 
 1. Publish the revision in which a missing quota store is reported before the public-live switch.
-2. Reload https://bythen.grok.me.
-   - “Shared request limiting is not configured” means the managed database is not connected. Do not set the public-live flag. Turn the hosting database on for this app and publish again.
-   - “Public live reads are turned off” means the credential and the quota store are both present.
+2. Reload https://bythen.grok.me and confirm which server revision is actually running.
+   - “Shared request limiting is not configured” means the managed database is not connected. Do not set the public-live flag.
+   - “Public live reads are turned off” means the credential is present and the flag is not `1`. Treat that sentence as proof of a connected quota store only when the running server is the revision that checks the store before the flag. An older server returns the same sentence when the store is missing. Do not set the flag on that ambiguity.
 3. Only in that second case, add the published secret `CENTAUR_ALLOW_PUBLIC_LIVE` with value `1`. Adding a secret starts another deployment.
 4. On the live site, choose Live, run one investigation, and keep the real asset window, page count, and scored result.
 5. Record that session. Suggested shots:

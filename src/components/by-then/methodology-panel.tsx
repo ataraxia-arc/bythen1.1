@@ -32,6 +32,15 @@ export function MethodologyPanel() {
           </p>
         </div>
         <div>
+          <h3 className="font-medium">Accumulation</h3>
+          <p className="mt-1 text-muted">
+            The chart steps once for each trader’s first qualifying publication. It reads the same list the scorer
+            already produced. Repeated reports do not add a step. Traders who share a publication instant move the
+            count together. If coverage is incomplete, the drawing is the evidence in hand and does not claim the
+            moment the threshold was first reached.
+          </p>
+        </div>
+        <div>
           <h3 className="font-medium">Earliest support</h3>
           <p className="mt-1 text-muted">
             Keep the count only when coverage is complete. The cutoff moves to the earliest publication at which
@@ -64,7 +73,7 @@ export function MethodologyPanel() {
         <details className="border-t border-line pt-3">
           <summary className="cursor-pointer font-medium">Technical notes</summary>
           <p className="mt-2 text-muted">
-            The only scorer is analyzeDraft. Demo and live rows both use it. A live read is at most 48 hours and
+            The only scorer is analyzeDraft. A live read and the engineering fixture both use it. A live read is at most 48 hours and
             two feed pages of 100 groups per asset. A hosted process refuses the read unless the shared quota
             database is connected and public live is explicitly allowed. The preview process also keeps a local
             cap. The fault query is ignored outside development.

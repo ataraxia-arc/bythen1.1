@@ -1,5 +1,5 @@
 import { hmToIso } from "./time.ts";
-import type { CoverageDeclaration, DataProvenance, SourceRecord } from "./types.ts";
+import type { CoverageDeclaration, DataProvenance, EvidenceDataAdapter, ProviderSnapshot, SourceRecord } from "./types.ts";
 
 function at(hm: string): string {
   const iso = hmToIso(hm);
@@ -166,3 +166,18 @@ export function assertFixtureSafe(records: readonly SourceRecord[]): void {
     ids.add(record.id);
   }
 }
+
+/** Engineering fixture. The public client must not import this module. */
+export const fixtureAdapter: EvidenceDataAdapter = {
+  id: "fixture",
+  async load(): Promise<ProviderSnapshot> {
+    assertFixtureSafe(FIXTURE_RECORDS);
+    return {
+      state: "ready",
+      mode: "fixture",
+      records: FIXTURE_RECORDS,
+      coverage: FIXTURE_COVERAGE,
+      provenance: FIXTURE_PROVENANCE,
+    };
+  },
+};

@@ -1,10 +1,16 @@
 # Current state
 
-Updated 2026-12-16 after the audit remediation. This file records what was verified. It is not a wish list.
+Updated 2026-12-17. This file records what was verified. It is not a wish list.
+
+## Live-first workspace
+
+This checkout removes Demo mode, the fictional walkthrough, and fixture presets from the public interface. The page opens on a recent UTC investigation and retrieves nothing until Run investigation. The accumulation chart plots `explanation.accumulation` from `analyzeDraft`. It does not score records itself. The 15 January 2026 fixture stays in tests and in the development-only `?verify=engine` hook. Production builds ignore that hook. Accounts stay off.
+
+This revision has not been published. https://bythen.grok.me was last observed serving the client built from `1788b2f`. Do not describe that host as this revision.
 
 ## Audit remediation
 
-The scorer is unchanged. Production at https://bythen.grok.me is serving the client built from `1788b2f` (asset hashes match this checkout’s build). The published live gate returned `hosted-off`: the Centaur credential is present on that server, the process is hosted, and `CENTAUR_ALLOW_PUBLIC_LIVE` is not `1`. A live run returned the hosted refusal and did not substitute demo records. The shared store uses `CENTAUR_QUOTA_DATABASE_URL` or, if that is unset, `DATABASE_URL`. Auth stays off. `deploy.database` is true. Managed Postgres connectivity is not yet distinguished on the host, because the deployed gate reported the public-live switch before the store. The next revision reports a missing store first. No authenticated Centaur read has been made. Checkpoint before that gate change: `checkpoint/quota-wiring` (`1788b2f`).
+The scorer is unchanged. On 2026-12-16 the published live gate returned `hosted-off`: the Centaur credential is present on that server, the process is hosted, and `CENTAUR_ALLOW_PUBLIC_LIVE` is not `1`. That sentence proves a connected quota store only on the revision that checks the store first. The deployed client matched `1788b2f`, which reports the flag before the store, so managed Postgres was not established. A live run was refused and did not substitute demo records. No authenticated Centaur read has been made for the current revision. Do not set `CENTAUR_ALLOW_PUBLIC_LIVE=1` until both the credential and shared enforcement are verified on the host that will serve them. The Builder Challenge closed 16 December 2026, 23:59 UTC.
 
 ## Product
 

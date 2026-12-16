@@ -1,4 +1,4 @@
-import { buttonPrimary, buttonQuiet } from "@/components/by-then/controls";
+import { buttonPrimary } from "@/components/by-then/controls";
 import { useWorkspace } from "@/state/workspace-store";
 
 export function LoadingState() {
@@ -7,14 +7,14 @@ export function LoadingState() {
   return (
     <section className="border-t border-ink pt-4" aria-live="polite" data-testid="loading-state">
       <h2 className="font-display text-2xl leading-none text-ink">
-        {readFault ? "Checking a failed read" : mode === "live" ? "Checking admission" : "Loading the demonstration"}
+        {readFault ? "Checking a failed read" : mode === "live" ? "Retrieving records" : "Loading the engineering fixture"}
       </h2>
       <p className="mt-3 max-w-xl text-sm text-muted">
         {readFault
-          ? "This development check throws on purpose. Demo records are not loaded while it runs."
+          ? "This development check throws on purpose. No records are loaded while it runs."
           : mode === "live"
-            ? "The server has not confirmed that this investigation was admitted. Nothing is shown as retrieved until it is."
-            : "Preparing the fictional fixture. These records will be labeled as demo data."}
+            ? "Authentic Centaur records are being retrieved. A previous result is hidden until this read finishes."
+            : "Preparing the engineering fixture. It is labeled fictional and is not a Centaur feed."}
       </p>
     </section>
   );
@@ -22,16 +22,12 @@ export function LoadingState() {
 
 export function UnavailableState() {
   const snapshot = useWorkspace((state) => state.snapshot);
-  const setDataMode = useWorkspace((state) => state.setDataMode);
   const message = snapshot.state === "unavailable" ? snapshot.message : "Live integration is unavailable.";
   return (
-    <section className="border-t-2 border-clay bg-clay-bg px-4 py-4" data-testid="unavailable-state">
-      <h2 className="font-display text-2xl leading-none text-ink">Live Centaur is not connected</h2>
+    <section className="border-t border-ink pt-4" data-testid="unavailable-state">
+      <h2 className="font-display text-2xl leading-none text-ink">This investigation was not retrieved</h2>
       <p className="mt-3 max-w-xl text-sm text-ink">{message}</p>
-      <p className="mt-2 max-w-xl text-sm text-muted">Demo records are not being shown in its place.</p>
-      <button type="button" className={`${buttonQuiet} mt-4`} onClick={() => setDataMode("fixture")}>
-        Return to demo data
-      </button>
+      <p className="mt-2 max-w-xl text-sm text-muted">No substitute records are shown. The claim you entered is still here.</p>
     </section>
   );
 }
@@ -39,28 +35,22 @@ export function UnavailableState() {
 export function ErrorState() {
   const snapshot = useWorkspace((state) => state.snapshot);
   const load = useWorkspace((state) => state.load);
-  const returnToDemo = useWorkspace((state) => state.returnToDemo);
   const message =
     snapshot.state === "error"
       ? snapshot.message
       : snapshot.state === "ready"
-        ? "These records were refused because their provenance does not match the selected data mode."
+        ? "These records were refused because their provenance does not match a Centaur review."
         : "The records could not be loaded.";
   return (
-    <section className="border-t-2 border-clay bg-clay-bg px-4 py-4" data-testid="error-state">
+    <section className="border-t border-clay pt-4" data-testid="error-state">
       <h2 className="font-display text-2xl leading-none text-ink">The read failed</h2>
       <p className="mt-3 max-w-xl text-sm text-ink">{message}</p>
       <p className="mt-2 max-w-xl text-sm text-muted">
-        No substitute records are shown. A failed read is not filled with the demo fixture. Authorization failures are not retried automatically.
+        No substitute records are shown. Authorization failures are not retried automatically.
       </p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <button type="button" className={buttonPrimary} onClick={() => void load()}>
-          Retry
-        </button>
-        <button type="button" className={buttonQuiet} onClick={returnToDemo}>
-          Return to demo data
-        </button>
-      </div>
+      <button type="button" className={`${buttonPrimary} mt-4`} onClick={() => void load()}>
+        Retry this investigation
+      </button>
     </section>
   );
 }

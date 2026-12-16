@@ -18,15 +18,15 @@ export function CorrectionPanel() {
   return (
     <section className="border-t border-ink pt-5" aria-labelledby="correction-heading">
       <h2 id="correction-heading" className="font-display text-3xl leading-none tracking-tight text-ink">
-        Correct one side
+        Correct the claim
       </h2>
       <p className="mt-3 max-w-2xl text-sm text-muted">
-        Keep the cutoff, and the count becomes what was observed. Keep the count, and the cutoff moves to the earliest
-        publication that reaches it. Neither correction uses a reported event time.
+        Keep the cutoff when you want the count the reviewed evidence can support at that time. Keep the count when
+        you want the earliest publication that reaches the requested minimum. One value changes. The other stays.
       </p>
       <div className="mt-5 grid md:grid-cols-2">
         <article className={`border-t-2 p-4 ${lockMode === "time" ? "border-ochre bg-primary-bg" : "border-line"}`}>
-          <h3 className="font-display text-2xl text-ink">Keep cutoff</h3>
+          <h3 className="font-display text-2xl text-ink">Keep the cutoff</h3>
           <p className="mt-2 text-sm text-muted">{proposal.keepTime.message}</p>
           <button
             type="button"
@@ -39,7 +39,7 @@ export function CorrectionPanel() {
           </button>
         </article>
         <article className={`border-t-2 p-4 md:border-l md:border-l-line ${lockMode === "count" ? "border-ochre bg-primary-bg" : "border-line"}`}>
-          <h3 className="font-display text-2xl text-ink">Keep count</h3>
+          <h3 className="font-display text-2xl text-ink">Keep the count</h3>
           <p className="mt-2 text-sm text-muted">{proposal.keepCount.message}</p>
           {proposal.keepCount.nextCutoff ? (
             <p className="mt-2 text-sm text-ink tabular-nums">Earliest publication: {formatIsoUtc(proposal.keepCount.nextCutoff)}</p>

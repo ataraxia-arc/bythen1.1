@@ -1,6 +1,16 @@
 import { isoToHm } from "./time.ts";
 import type { ClaimDraft } from "./types.ts";
 
+/** Live composer before the browser clock is read. Not a historical example. */
+export const UNARMED_LIVE_DRAFT: ClaimDraft = {
+  asset: "BTC",
+  direction: "long",
+  start: "",
+  cutoff: "",
+  reviewEnd: "",
+  countRaw: "3",
+};
+
 /** Last completed UTC hour, then the requested duration. Never a stored historical window. */
 export function recentReviewWindow(hours: 24 | 48, now: Date): { start: string; end: string } {
   const endMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours(), 0, 0, 0);

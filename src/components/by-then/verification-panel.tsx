@@ -67,7 +67,7 @@ function useResultModel(): ResultModel | null {
         ? resolved
           ? ""
           : `No directory id was returned for ${draft.asset}. One is not guessed from older notes.`
-        : "The demonstration has no Centaur directory id.",
+        : "This engineering fixture has no Centaur directory id.",
   };
 }
 
@@ -231,7 +231,7 @@ export function RecordFooter() {
           {model.resolvedLine ?? model.directoryNote}
         </p>
       ) : (
-        <p className="mt-2 max-w-2xl text-sm text-ink">The demonstration has no Centaur directory id.</p>
+        <p className="mt-2 max-w-2xl text-sm text-ink">This engineering fixture has no Centaur directory id.</p>
       )}
       {snapshot.coverage.retrieval ? (
         <p className="mt-2 max-w-2xl text-sm text-ink" data-testid="retrieval-diagnostics">

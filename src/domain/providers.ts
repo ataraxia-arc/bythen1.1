@@ -1,4 +1,3 @@
-import { assertFixtureSafe, FIXTURE_COVERAGE, FIXTURE_PROVENANCE, FIXTURE_RECORDS } from "./fixture.ts";
 import type { EvidenceDataAdapter, ProviderSnapshot } from "./types.ts";
 
 /** A ready snapshot may be analysed only when its provenance matches its rows. */
@@ -20,24 +19,6 @@ export function isAnalyzableSnapshot(
   }
   return false;
 }
-
-/**
- * Phase 0 fixture adapter.
- * This module holds no credentials. Live reads go through the server function.
- */
-export const fixtureAdapter: EvidenceDataAdapter = {
-  id: "fixture",
-  async load(): Promise<ProviderSnapshot> {
-    assertFixtureSafe(FIXTURE_RECORDS);
-    return {
-      state: "ready",
-      mode: "fixture",
-      records: FIXTURE_RECORDS,
-      coverage: FIXTURE_COVERAGE,
-      provenance: FIXTURE_PROVENANCE,
-    };
-  },
-};
 
 export const LIVE_UNAVAILABLE_MESSAGE =
   "Live Centaur integration is not connected. Authenticated reads are not available in this phase, and demo records are not being substituted.";
@@ -67,11 +48,6 @@ export const faultAdapter = {
   },
 };
 
-export function adapterFor(mode: "fixture" | "live"): EvidenceDataAdapter {
-  return mode === "live" ? liveAdapter : fixtureAdapter;
-}
-
-/** Drop messages that might carry a credential. The fault string is fixed and safe. */
 export function sanitizeProviderError(error: unknown): string {
   if (error instanceof Error && error.message === FAULT_MESSAGE) return FAULT_MESSAGE;
   return "The records could not be loaded.";

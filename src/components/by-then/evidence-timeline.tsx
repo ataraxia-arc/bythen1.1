@@ -61,11 +61,11 @@ export function EvidenceTimeline() {
   return (
     <section className="border-t border-ink pt-5" aria-labelledby="timeline-heading">
       <h2 id="timeline-heading" className="font-display text-2xl leading-none tracking-tight text-ink">
-        Publication timeline
+        Evidence
       </h2>
       <p className="mt-3 max-w-2xl text-sm text-muted">
-        Ordered by publication time. A report can sit inside the review and still fall after the cutoff. Those later
-        disclosures do not support the earlier claim.
+        Each row is one reviewed publication. A repeated report from a trader who already counts is not an ineligible
+        action. Excluding a source group recalculates this review and does not request more records.
       </p>
       <dl className="mt-5 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2" data-testid="timeline-markers">
         <Marker term="Review start" value={start ? formatIsoUtc(start) : "—"} />
@@ -76,7 +76,6 @@ export function EvidenceTimeline() {
           value={threshold ? formatIsoUtc(threshold) : analysis.earliestWithheld ? "Withheld" : "Not reached"}
         />
       </dl>
-      {start && end ? <TimeRuler start={start} end={end} cutoff={cutoff} threshold={threshold} rows={scoped} /> : null}
       <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink">
         <li className="flex items-center gap-2">
           <span className="mark mark-qualifying" aria-hidden="true" /> Qualifying trader
@@ -163,60 +162,6 @@ export function EvidenceTimeline() {
         </button>
       ) : null}
     </section>
-  );
-}
-
-function TimeRuler({
-  start,
-  end,
-  cutoff,
-  threshold,
-  rows,
-}: {
-  start: string;
-  end: string;
-  cutoff: string | null;
-  threshold: string | null;
-  rows: readonly EvidenceAnnotation[];
-}) {
-  const startMs = Date.parse(start);
-  const endMs = Date.parse(end);
-  const span = endMs - startMs;
-  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || span <= 0) return null;
-  const place = (iso: string) => {
-    const t = Date.parse(iso);
-    if (!Number.isFinite(t)) return 0;
-    return Math.min(100, Math.max(0, ((t - startMs) / span) * 100));
-  };
-  const cutoffPct = cutoff ? place(cutoff) : null;
-  const thresholdPct =
-    threshold && (cutoffPct === null || Math.abs(place(threshold) - cutoffPct) > 8) ? place(threshold) : null;
-
-  return (
-    <div className="mt-8" aria-hidden="true">
-      <div className="relative h-20">
-        <div className="absolute top-12 right-0 left-0 h-px bg-ink" />
-        {cutoffPct !== null ? (
-          <div className="absolute top-2 bottom-2 w-0.5 bg-ochre" style={{ left: `${cutoffPct}%` }}>
-            <span
-              className={`absolute top-0 whitespace-nowrap text-xs font-medium text-ink ${cutoffPct > 70 ? "-translate-x-full pr-2" : "pl-2"}`}
-            >
-              Cutoff
-            </span>
-          </div>
-        ) : null}
-        {thresholdPct !== null ? (
-          <div className="absolute top-7 bottom-3 w-px bg-ink" style={{ left: `${thresholdPct}%` }} />
-        ) : null}
-        {rows.map((item) => (
-          <span
-            key={item.recordId}
-            className={`mark absolute top-10 -translate-x-1/2 ${markClass(markKind(item))}`}
-            style={{ left: `${place(item.publicationTime)}%` }}
-          />
-        ))}
-      </div>
-    </div>
   );
 }
 

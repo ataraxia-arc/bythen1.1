@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { analyzeDraft, claimSentence, proposeCorrections } from "./analyze.ts";
 import { FIXTURE_COVERAGE, FIXTURE_RECORDS, INITIAL_DRAFT } from "./fixture.ts";
-import { fixtureAdapter, liveAdapter } from "./providers.ts";
+import { fixtureAdapter } from "./fixture.ts";
+import { liveAdapter } from "./providers.ts";
 import { isoToHm } from "./time.ts";
 import type { ClaimDraft } from "./types.ts";
 

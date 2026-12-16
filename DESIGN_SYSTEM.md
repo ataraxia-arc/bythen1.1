@@ -65,7 +65,9 @@ Motion is a short underline when the observed count changes, and the cutoff mark
 
 ## States
 
-Demo, live-ready, loading, supported, insufficient, partial, empty, invalid, missing credential, provider error, excluded evidence, and a correction that is unavailable each have their own copy. A failed live read does not show the fixture.
+The public product opens on a live investigation. It does not offer a demo mode. The fictional fixture is an internal test and a development-only `?verify=engine` hook.
+
+The signature drawing is a step chart of distinct qualifying traders against publication time. The ochre rule is the cutoff. A dashed line is the requested count. The chart reads the scorer’s accumulation list. It is not a price chart.
 
 ## Responsive checks
 

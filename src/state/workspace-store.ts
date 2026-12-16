@@ -1,12 +1,10 @@
 import { useMemo } from "react";
 import { create } from "zustand";
 import { analyzeDraft, draftWithCutoff, proposeCorrections, validateDraft } from "@/domain/analyze";
-import { validateAcquisition } from "@/domain/centaur-read";
+import { draftFromCoverage, validateAcquisition } from "@/domain/centaur-read";
 import { providerFaultEnabled } from "@/domain/fault-hook";
-import { INITIAL_DRAFT } from "@/domain/fixture";
-import { draftFromCoverage } from "@/domain/centaur-read";
-import { liveDraftForWindow, narrowerWindow, recentReviewWindow, supportedAsset } from "@/domain/presets";
-import { adapterFor, faultAdapter, isAnalyzableSnapshot, sanitizeProviderError } from "@/domain/providers";
+import { liveDraftForWindow, narrowerWindow, recentReviewWindow, supportedAsset, UNARMED_LIVE_DRAFT } from "@/domain/presets";
+import { faultAdapter, isAnalyzableSnapshot, sanitizeProviderError } from "@/domain/providers";
 import type { AnalysisResult, ClaimDraft, DataMode, Direction, ProviderSnapshot } from "@/domain/types";
 import { liveGateMessage, type LiveGate } from "@/domain/live-gate";
 import { createLoadGate, shouldResetLiveSession } from "@/state/load-gate";
@@ -34,6 +32,8 @@ type WorkspaceData = {
   windowStale: boolean;
   /** Live mode is selected, but no read has been requested yet. */
   awaitingRun: boolean;
+  /** True after the browser clock has supplied a recent review window. */
+  clockArmed: boolean;
   validationMessage: string | null;
   /** Server configuration only. Never a credential. */
   liveGate: LiveGate;
@@ -52,6 +52,8 @@ type WorkspaceStore = WorkspaceData & {
   select: (id: string | null) => void;
   resetClaim: () => void;
   runInvestigation: () => void;
+  moveCutoff: (iso: string) => void;
+  armRecentWindow: () => void;
   applyLivePreset: (hours: 24 | 48) => void;
   applyCountPreset: () => void;
   prepareNarrower: () => void;
@@ -173,9 +175,9 @@ function liveHolding(): Pick<WorkspaceData, "snapshot" | "awaitingRun" | "window
 }
 
 export const useWorkspace = create<WorkspaceStore>((set, get) => ({
-  dataMode: "fixture",
-  snapshot: { state: "loading", mode: "fixture" },
-  draft: INITIAL_DRAFT,
+  dataMode: "live",
+  snapshot: { state: "unavailable", mode: "live", message: LIVE_READY_MESSAGE },
+  draft: UNARMED_LIVE_DRAFT,
   excludedIds: [],
   lockMode: "none",
   selectedId: null,
@@ -183,8 +185,9 @@ export const useWorkspace = create<WorkspaceStore>((set, get) => ({
   readFault: false,
   liveBaseline: null,
   pendingPlan: null,
-  windowStale: false,
-  awaitingRun: false,
+  windowStale: true,
+  awaitingRun: true,
+  clockArmed: false,
   validationMessage: null,
   liveGate: "unknown",
 
@@ -230,7 +233,7 @@ export const useWorkspace = create<WorkspaceStore>((set, get) => ({
         ? await faultAdapter.load()
         : mode === "live"
           ? await loadLiveFromServer(plan)
-          : await adapterFor(mode).load();
+          : await loadEngineeringFixture();
       if (!loads.isCurrent(request)) return;
       if (shouldResetLiveSession(snapshot.state, snapshot.state === "ready" ? snapshot.provenance.origin : null)) {
         const ready = snapshot.state === "ready" ? snapshot : null;
@@ -280,23 +283,28 @@ export const useWorkspace = create<WorkspaceStore>((set, get) => ({
 
   setDataMode: (dataMode) => {
     if (dataMode === "fixture") {
+      if (!import.meta.env.DEV) return;
       clearFaultQuery();
-      set({
-        dataMode,
-        readFault: false,
-        selectedId: null,
-        draft: INITIAL_DRAFT,
-        liveBaseline: null,
-        excludedIds: [],
-        lockMode: "none",
-        correctionNotice: null,
-        pendingPlan: null,
-        windowStale: false,
-        awaitingRun: false,
-        validationMessage: null,
-        snapshot: { state: "loading", mode: "fixture" },
+      void import("@/domain/fixture.ts").then(({ INITIAL_DRAFT }) => {
+        engineeringDraft = INITIAL_DRAFT;
+        set({
+          dataMode,
+          readFault: false,
+          selectedId: null,
+          draft: INITIAL_DRAFT,
+          liveBaseline: null,
+          excludedIds: [],
+          lockMode: "none",
+          correctionNotice: null,
+          pendingPlan: null,
+          windowStale: false,
+          awaitingRun: false,
+          validationMessage: null,
+          clockArmed: true,
+          snapshot: { state: "loading", mode: "fixture" },
+        });
+        void get().load();
       });
-      void get().load();
       return;
     }
     clearFaultQuery();
@@ -316,6 +324,7 @@ export const useWorkspace = create<WorkspaceStore>((set, get) => ({
       windowStale: true,
       pendingPlan: null,
       validationMessage: null,
+      clockArmed: true,
     });
     void get().refreshLiveGate();
   },
@@ -401,10 +410,25 @@ export const useWorkspace = create<WorkspaceStore>((set, get) => ({
   select: (selectedId) => set({ selectedId }),
 
   resetClaim: () => {
-    const baseline = get().liveBaseline;
-    const mode = get().dataMode;
+    const current = get();
+    if (current.dataMode === "live") {
+      const baseline = current.liveBaseline;
+      if (!baseline) return;
+      set(
+        finish({
+          ...current,
+          draft: baseline,
+          excludedIds: [],
+          lockMode: "none",
+          selectedId: null,
+          correctionNotice: null,
+          validationMessage: null,
+        }),
+      );
+      return;
+    }
     set({
-      draft: mode === "live" && baseline ? baseline : INITIAL_DRAFT,
+      draft: engineeringDraft ?? current.draft,
       excludedIds: [],
       lockMode: "none",
       selectedId: null,
@@ -440,6 +464,38 @@ export const useWorkspace = create<WorkspaceStore>((set, get) => ({
     void get().load();
   },
 
+  moveCutoff: (iso: string) => {
+    const current = get();
+    if (current.lockMode === "count" || current.windowStale || current.awaitingRun) return;
+    const analysis = analysisOf(current);
+    const claim = analysis?.claim;
+    if (!analysis || !claim) return;
+    if (analysis.status === "invalid_claim" || analysis.status === "incomplete_coverage") return;
+    const ms = Date.parse(iso);
+    const start = Date.parse(claim.startTime);
+    const end = Date.parse(claim.reviewEndTime);
+    if (!Number.isFinite(ms) || !Number.isFinite(start) || !Number.isFinite(end) || ms < start || ms > end) return;
+    const next = draftWithCutoff(current.draft, new Date(ms).toISOString());
+    set(finish({ ...current, draft: next, validationMessage: null }));
+  },
+
+  armRecentWindow: () => {
+    const current = get();
+    if (current.dataMode !== "live" || current.clockArmed) return;
+    const draft = liveDraftForWindow(
+      recentReviewWindow(48, new Date()),
+      supportedAsset(current.draft.asset),
+      current.draft.countRaw || "3",
+    );
+    set({
+      draft,
+      clockArmed: true,
+      correctionNotice: null,
+      selectedId: null,
+      ...liveHolding(),
+    });
+  },
+
   applyLivePreset: (hours) => {
     const current = get();
     loads.begin();
@@ -457,6 +513,7 @@ export const useWorkspace = create<WorkspaceStore>((set, get) => ({
       lockMode: "none",
       selectedId: null,
       correctionNotice: "Preset applied. It sets the interval only. Run the investigation to retrieve records.",
+      clockArmed: true,
       ...liveHolding(),
     });
   },
@@ -503,6 +560,16 @@ export const useWorkspace = create<WorkspaceStore>((set, get) => ({
     get().resetClaim();
   },
 }));
+
+async function loadEngineeringFixture(): Promise<ProviderSnapshot> {
+  if (!import.meta.env.DEV) {
+    return { state: "unavailable", mode: "live", message: LIVE_READY_MESSAGE };
+  }
+  const { fixtureAdapter } = await import("@/domain/fixture.ts");
+  return fixtureAdapter.load();
+}
+
+let engineeringDraft: ClaimDraft | null = null;
 
 async function loadLiveFromServer(plan: { start: string; end: string } | null): Promise<ProviderSnapshot> {
   const { getLiveSnapshot } = await import("@/lib/centaur/load-live");

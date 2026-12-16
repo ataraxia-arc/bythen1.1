@@ -2,13 +2,15 @@
 
 By Then answers one question: what did the reviewed evidence support by a publication cutoff?
 
-A claim says that, by a cutoff, at least K distinct tracked trader IDs had reported opening a position. The workbench scores that claim, names the earliest publication that reaches K, and can keep the cutoff (rewrite the count) or keep the count (move the cutoff). Exclusions are a local sensitivity check. It is not a trading terminal, a price predictor, or financial advice.
+A researcher states a claim: by a cutoff, at least K distinct tracked trader IDs had reported opening a position. The product scores that claim from Centaur publication times, shows how the distinct-trader count accumulated, names the earliest publication that reaches K, and can keep the cutoff or keep the count. Exclusions are a local sensitivity check. It is not a trading terminal, a price predictor, or financial advice.
+
+The public interface does not load fictional records. The canonical 15 January 2026 fixture remains an internal test, and a development-only `?verify=engine` hook. Production builds ignore that hook.
 
 Live workbench: [https://bythen.grok.me](https://bythen.grok.me)
 
 Source: [https://github.com/ataraxia-arc/bythen1.1](https://github.com/ataraxia-arc/bythen1.1)
 
-Centaur supplies the live feed. The demonstration does not need a Centaur credential.
+Centaur supplies the live feed. Opening the page does not spend a request.
 
 ## Ten-minute setup
 
@@ -20,9 +22,9 @@ npm test
 npm run dev
 ```
 
-`npm run dev` serves the workbench on port 8080. The fictional demonstration loads by itself.
+`npm run dev` serves the workbench on port 8080. The page opens on a live investigation for the latest completed 48 UTC hours. Choose **Run investigation** to retrieve records. Nothing is sent before that.
 
-Worked demonstration, scored by `analyzeDraft` rather than a hardcoded sentence:
+The internal fixture, scored by `analyzeDraft` rather than a hardcoded sentence, is covered by `npm test`:
 
 - Asset and direction: BTC long
 - Review: 2026-01-15 08:00–09:15 UTC
@@ -31,8 +33,9 @@ Worked demonstration, scored by `analyzeDraft` rather than a hardcoded sentence:
 - Result: 2 of 3 by 09:00 UTC
 - First support for 3: 09:07 UTC
 - Decisive record: `rec-e-0907`
+- Accumulation steps: A, D, E, F. A’s second report is not a step.
 
-Exclude that record and the same count of 2 is first supported at 09:11 UTC. Keep cutoff rewrites the minimum to 2. Keep count moves the cutoff to 09:07. These edits do not call Centaur.
+Exclude `rec-e-0907` and first support for the requested 3 moves to 09:11 UTC. Keep cutoff rewrites the minimum to 2. Keep count moves the cutoff to 09:07. These edits do not call Centaur.
 
 ## Live Centaur
 
@@ -53,7 +56,9 @@ The quota table is `bythen_upstream_quota` ([migrations/0002_upstream_quota.sql]
 
 A hosted process refuses the read unless the key, a working shared quota database, and `CENTAUR_ALLOW_PUBLIC_LIVE=1` are all present. The status banner reports a missing quota store before it reports that public live is off. A preview process may use a process-local cap. That cap is not multi-instance protection. Do not turn the public-live flag on to skip the quota gate.
 
-Without a credential, Live refuses and does not show demonstration rows.
+Without a credential, a run is refused and does not show fixture rows.
+
+The accumulation chart plots the scorer’s distinct-trader series. It is not a price chart. Moving the cutoff inside an already retrieved review does not send another Centaur request.
 
 ## Checks
 
@@ -65,7 +70,7 @@ Without a credential, Live refuses and does not show demonstration rows.
 | `npm run build` | Production build. Migration and the quota check run when `DATABASE_URL` is set; both skip when it is unset |
 | `npm run preview:restart` | Serves the built app on `127.0.0.1:8081` |
 
-`?verify=provider-error` is a development fault hook. Production builds ignore it.
+`?verify=provider-error` and `?verify=engine` are development hooks. Production builds ignore both. The engine hook loads the fictional fixture for regression checks. It is not part of the public product.
 
 ## What the count means
 
@@ -73,4 +78,4 @@ The unit is a distinct tracked trader ID in the reviewed records, not a verified
 
 ## Limits
 
-Authentic Centaur retrieval on the public deployment requires the three server settings above. This repository does not claim that those settings are already present. Historical live counts are observations, not constants.
+Authentic Centaur retrieval on the public deployment requires the three server settings above. This repository does not claim that a hosted live read has been reproduced on the current revision. Historical live counts are observations, not constants. Do not set `CENTAUR_ALLOW_PUBLIC_LIVE=1` until both the credential and shared quota enforcement have been verified on that deployment. The public site at the URL above may still be an older revision until the owner publishes this one.

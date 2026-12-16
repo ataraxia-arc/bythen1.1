@@ -549,9 +549,18 @@ function scopeText(coverage: CoverageDeclaration): string {
     : "Within the currently reviewed Centaur records. This does not reconstruct what every historical observer knew, and it is not a brokerage execution.";
 }
 
+function toCounted(records: readonly SourceRecord[]): CountedTrader[] {
+  return records.map((record) => ({
+    traderId: traderKey(record.traderId) ?? record.traderId,
+    recordId: record.id,
+    publicationTime: record.publicationTime,
+  }));
+}
+
 function emptyExplanation(scope: string, coverageLimitation: string | null): AnalysisExplanation {
   return {
     countedTraders: [],
+    accumulation: [],
     thresholdRecordId: null,
     thresholdPublicationTime: null,
     tradersSharingThresholdTime: 0,
@@ -574,6 +583,7 @@ function thresholdExplanation(
   if (!threshold) {
     return {
       countedTraders: counted,
+      accumulation: toCounted(firsts),
       thresholdRecordId: null,
       thresholdPublicationTime: null,
       tradersSharingThresholdTime: 0,
@@ -590,6 +600,7 @@ function thresholdExplanation(
   }).length;
   return {
     countedTraders: counted,
+    accumulation: toCounted(firsts),
     thresholdRecordId: threshold.id,
     thresholdPublicationTime: threshold.publicationTime,
     tradersSharingThresholdTime: sharing,
@@ -664,6 +675,7 @@ export function analyzeDraft(input: {
             coverage.reasons.join(" "),
           ),
           countedTraders: observed.counted,
+          accumulation: observed.counted,
         },
       };
     }
@@ -817,4 +829,15 @@ export function claimSentence(draft: ClaimDraft): string {
   const start = draft.startIso ? formatIsoUtc(draft.startIso) : isHm(draft.start) ? `${draft.start} UTC` : "—";
   const cutoff = draft.cutoffIso ? formatIsoUtc(draft.cutoffIso) : isHm(draft.cutoff) ? `${draft.cutoff} UTC` : "—";
   return `Since ${start}, at least ${count} tracked traders had reported opening ${asset} ${direction} positions by ${cutoff}.`;
+}
+
+/** Readable research question. Not a second claim and not a scored result. */
+export function researchQuestion(draft: ClaimDraft): string {
+  const asset = draft.asset.trim() || "the selected asset";
+  const direction = draft.direction === "short" ? "shorts" : "longs";
+  const count = draft.countRaw.trim();
+  if (/^[1-9]\d*$/.test(count)) {
+    return `Did at least ${count} tracked traders report opening ${asset} ${direction} by this cutoff?`;
+  }
+  return `How many tracked traders had reported opening ${asset} ${direction} by the selected cutoff?`;
 }

@@ -180,6 +180,13 @@ export type CountedTrader = {
  */
 export type AnalysisExplanation = {
   countedTraders: readonly CountedTrader[];
+  /**
+   * Distinct first qualifying publications in review order.
+   * Produced by the same pass as the count. The chart must plot this list
+   * and must not score records itself. Empty when a definitive series is withheld.
+   * On a partial lower bound this is only the in-hand cutoff count, not a full history.
+   */
+  accumulation: readonly CountedTrader[];
   thresholdRecordId: string | null;
   thresholdPublicationTime: string | null;
   /** Distinct traders whose earliest eligible publication equals the threshold instant. */
