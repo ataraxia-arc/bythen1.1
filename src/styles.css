@@ -1,0 +1,115 @@
+@import "tailwindcss";
+@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/newsreader";
+
+@theme {
+  --font-sans: "Public Sans Variable", "Avenir Next", "Segoe UI", sans-serif;
+  --font-display: "Newsreader Variable", "Iowan Old Style", Palatino, Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --color-ivory: #f7f5ef;
+  --color-paper: #ffffff;
+  --color-carbon: #171717;
+  --color-graphite: #5c5c58;
+  --color-ochre: #916526;
+  --color-support: #1b4332;
+  --color-support-bg: #e7efe9;
+  --color-fault: #7a2e2e;
+
+  --color-bg: #f7f5ef;
+  --color-surface: #ffffff;
+  --color-sunken: #f3f1ea;
+  --color-ink: #171717;
+  --color-muted: #5c5c58;
+  --color-line: #d8d3c8;
+  --color-primary: #171717;
+  --color-primary-fg: #f7f5ef;
+  --color-primary-bg: #f4ebdd;
+  --color-clay: #7a2e2e;
+  --color-clay-bg: #f6e8e6;
+
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    text-rendering: optimizeLegibility;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: #e7d7b8;
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  .mark {
+    display: inline-block;
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+
+  .mark-qualifying {
+    background: var(--color-ink);
+  }
+
+  .mark-repeat {
+    box-sizing: border-box;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  .mark-ineligible {
+    width: 0.625rem;
+    height: 1.5px;
+    background: var(--color-graphite);
+  }
+
+  .mark-later {
+    box-sizing: border-box;
+    border: 1.5px solid var(--color-ochre);
+    background: var(--color-ivory);
+  }
+
+  .mark-excluded {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--color-graphite);
+  }
+
+  .numeral-emphasis {
+    box-shadow: inset 0 -0.12em 0 var(--color-ochre);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

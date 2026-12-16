@@ -1,0 +1,75 @@
+# By Then
+
+By Then answers one question: what did the reviewed evidence support by a publication cutoff?
+
+A claim says that, by a cutoff, at least K distinct tracked trader IDs had reported opening a position. The workbench scores that claim, names the earliest publication that reaches K, and can keep the cutoff (rewrite the count) or keep the count (move the cutoff). Exclusions are a local sensitivity check. It is not a trading terminal, a price predictor, or financial advice.
+
+Live workbench: [https://bythen.grok.me](https://bythen.grok.me)
+
+Source: [https://github.com/ataraxia-arc/bythen1.1](https://github.com/ataraxia-arc/bythen1.1)
+
+Centaur supplies the live feed. The demonstration does not need a Centaur credential.
+
+## Ten-minute setup
+
+Requirements: Node.js 22 and npm.
+
+```bash
+npm ci
+npm test
+npm run dev
+```
+
+`npm run dev` serves the workbench on port 8080. The fictional demonstration loads by itself.
+
+Worked demonstration, scored by `analyzeDraft` rather than a hardcoded sentence:
+
+- Asset and direction: BTC long
+- Review: 2026-01-15 08:00–09:15 UTC
+- Cutoff: 2026-01-15 09:00 UTC
+- Requested minimum: 3 distinct tracked trader IDs
+- Result: 2 of 3 by 09:00 UTC
+- First support for 3: 09:07 UTC
+- Decisive record: `rec-e-0907`
+
+Exclude that record and the same count of 2 is first supported at 09:11 UTC. Keep cutoff rewrites the minimum to 2. Keep count moves the cutoff to 09:07. These edits do not call Centaur.
+
+## Live Centaur
+
+Nothing is requested until **Run investigation**. A read is at most 48 hours and two feed pages of 100 groups per asset.
+
+Set these on the server only. Never prefix them with `VITE_`. Never commit a real value.
+
+| Name | Role |
+| --- | --- |
+| `CENTAUR_API_KEY` | Centaur API key, sent only as a server `x-api-key` header |
+| `CENTAUR_QUOTA_DATABASE_URL` | Postgres URL for the shared request budget |
+| `CENTAUR_ALLOW_PUBLIC_LIVE` | Must be `1` before a hosted process may call Centaur |
+
+Local file, mode 600, gitignored: copy [centaur.env.example](centaur.env.example) to `.secrets/centaur.env`. Restart through `sh startup.sh` so the file is loaded. Names are also listed in [.env.example](.env.example).
+
+The quota table is created by the existing store (`CREATE TABLE IF NOT EXISTS bythen_upstream_quota` in [src/lib/centaur/postgres-quota.ts](src/lib/centaur/postgres-quota.ts)). Product auth and `DATABASE_URL` stay off. The quota URL is not the product database.
+
+A hosted process refuses the read unless the key, the public-live flag, and a working shared quota database are all present. A preview process may use a process-local cap. That cap is not multi-instance protection. Do not turn the public-live flag on to skip the quota gate.
+
+Without a credential, Live refuses and does not show demonstration rows.
+
+## Checks
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Script tests and source tests, including the analytical fixture |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
+| `npm run build` | Production build. Migration is a no-op when `DATABASE_URL` is unset |
+| `npm run preview:restart` | Serves the built app on `127.0.0.1:8081` |
+
+`?verify=provider-error` is a development fault hook. Production builds ignore it.
+
+## What the count means
+
+The unit is a distinct tracked trader ID in the reviewed records, not a verified person and not a post. A repeated eligible report is “already counted.” It is not an ineligible action. `writtenAt` is the publication clock. It is not proof the row was historically visible, and this app does not detect backfill. A partial read is a lower bound. A finished feed is still not the whole market. Source text and source URLs are not shown.
+
+## Limits
+
+Authentic Centaur retrieval on the public deployment requires the three server settings above. This repository does not claim that those settings are already present. Historical live counts are observations, not constants.

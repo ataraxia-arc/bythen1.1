@@ -1,3 +1,28 @@
+# By Then
+
+Evidence workbench for time-bounded claims about reported trading activity. It is not a trading terminal, a price predictor, or financial advice.
+
+Before changing product behavior, read [docs/HANDOFF.md](docs/HANDOFF.md), [docs/STATE.md](docs/STATE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/ROADMAP.md](docs/ROADMAP.md). Scoring rules are [ANALYTICAL_ENGINE_SPEC.md](ANALYTICAL_ENGINE_SPEC.md). The Centaur boundary is [PRODUCTION_API_SPEC.md](PRODUCTION_API_SPEC.md).
+
+## Product rules
+
+- `analyzeDraft` is the only scorer. Demo and live rows both go through it. Do not add a second counting path.
+- Do not hardcode live market counts. Numbers in `docs/STATE.md` are one retrieval on 2026-12-16, not constants.
+- Keep the canonical fixture: requested 3, observed 2 (traders A and D), earliest publication 09:07 UTC, threshold record `rec-e-0907`.
+- Publication time is the source-message `writtenAt`. `timeOfEvent` is not an eligibility clock.
+- Do not store or display Centaur source text, avatars, names, or source URLs unless a written redistribution permission is recorded in `docs/DECISIONS.md`.
+- `CENTAUR_API_KEY` is server-only. Never prefix it with `VITE_`. Never commit `.secrets/` or a filled `.env`.
+- Exclusions are session-local. They recompute the count and must not refetch.
+- Auth and the database stay off.
+- Do not start Phase 5 unless the user asks. Phase 5 is the premium visual identity and a custom share card. Source links still require written redistribution permission.
+
+## Two audiences
+
+The sections below are the Grok App Builder sandbox contract (preview, `startup.sh`, branding). They apply inside that sandbox. On a normal GitHub checkout, follow the By Then rules above and `README.md`. Do not delete `startup.sh` while working in the sandbox.
+
+---
+
+
 # App Builder Workspace
 
 **The single source of truth** for the App Builder sandbox contract. You are
