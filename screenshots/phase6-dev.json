@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "By Then",
+      "hasCanvas": false,
+      "bodyTextLen": 7406,
+      "bodyTextHash": "f25bcf6e0e24f62fec4860edd1bc4d6bc7de4899a6c390389a21f148300bb512",
+      "bodyTextPrefix": "by then Data mode Demo Live Methodology Complete review. Demo da",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/phase6-dev.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "By Then",
+      "hasCanvas": false,
+      "bodyTextLen": 7406,
+      "bodyTextHash": "f25bcf6e0e24f62fec4860edd1bc4d6bc7de4899a6c390389a21f148300bb512",
+      "bodyTextPrefix": "by then Data mode Demo Live Methodology Complete review. Demo da",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/phase6-dev-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/phase6-dev.json"
+}
