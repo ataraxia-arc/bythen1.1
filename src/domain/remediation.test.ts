@@ -108,6 +108,10 @@ describe("phase 6.2 production gates", () => {
       "hosted-off",
     );
     assert.equal(
+      classifyLiveGate({ keyPresent: true, hosted: true, publicLive: false, quotaConfigured: false }),
+      "no-quota",
+    );
+    assert.equal(
       classifyLiveGate({ keyPresent: true, hosted: true, publicLive: true, quotaConfigured: false }),
       "no-quota",
     );

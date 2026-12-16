@@ -8,8 +8,8 @@ export function classifyLiveGate(input: {
   quotaConfigured: boolean;
 }): Exclude<LiveGate, "unknown"> {
   if (!input.keyPresent) return "no-key";
-  if (input.hosted && !input.publicLive) return "hosted-off";
   if (input.hosted && !input.quotaConfigured) return "no-quota";
+  if (input.hosted && !input.publicLive) return "hosted-off";
   return "ready";
 }
 
